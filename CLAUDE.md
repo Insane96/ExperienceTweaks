@@ -78,7 +78,7 @@ Config fields on Feature classes use InsaneLib's `@Config` annotation with `min`
 
 | Dependency | Version | Notes |
 |---|---|---|
-| NeoForge | 26.1.2.116 | Mod loader (Java 25) |
+| NeoForge | 26.1.2.130 | Mod loader (Java 25) |
 | InsaneLib | 3.1.0.0-beta+ | Required — config/module system |
 | MixinExtras | 0.5.5 | Bundled with NeoForge |
 | EMI | 1.1.24 | Optional — currently disabled on 26.1.2 (no EMI version available) |
