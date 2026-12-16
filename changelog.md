@@ -1,3 +1,6 @@
+# Upcoming
+* Netherite Ingots now repair 75% durability instead of 50% in the anvil
+
 # 1.1.6.1
 * Fixed EMI anvil repairs ignoring the repair's max repair (e.g. Netherite Shovel with a Diamond showing a full repair instead of half)
 * EMI anvil repairs now have a tooltip (on the arrow and the output) showing how much durability each material repairs, the max repair limit and how many materials are needed

@@ -59,9 +59,11 @@ public class EmiAnvilRepairRecipe extends BasicEmiRecipe {
 	}
 
 	private static String formatNumber(float value) {
-		if (value == (int) value)
-			return String.valueOf((int) value);
-		return String.format(Locale.ROOT, "%.1f", value);
+		// Round to one decimal first, so float imprecision (e.g. 100 / 1.3333334 = 74.99999) shows as "75" and not "75.0"
+		float rounded = Math.round(value * 10f) / 10f;
+		if (rounded == (int) rounded)
+			return String.valueOf((int) rounded);
+		return String.format(Locale.ROOT, "%.1f", rounded);
 	}
 
 	static Ingredient ingredientFromObjTag(ObjTag<Item> objTag) {
