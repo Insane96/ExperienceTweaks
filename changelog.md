@@ -1,4 +1,4 @@
-# Upcoming
+# 1.1.7.0
 * Netherite Ingots now repair 75% durability instead of 50% in the anvil
 * EMI anvil repairs now show below the recipe how much durability each material repairs, the max repair limit and how many materials are needed for a full repair (or to reach the max repair limit), instead of in a tooltip on the arrow and the output
 
