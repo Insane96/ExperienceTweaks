@@ -6,7 +6,6 @@ import insane96mcp.experiencetweaks.module.anvil.anvilrepair.AnvilRepair;
 import insane96mcp.insanelib.core.feature.Feature;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AnvilMenu;
@@ -19,7 +18,6 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.AnvilUpdateEvent;
-import org.apache.commons.lang3.StringUtils;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -233,14 +231,14 @@ public class AnvilHandler {
         }
 
         // Renaming
-        if (StringUtils.isBlank(itemName)) {
+        if (AnvilNameFormatting.isBlankName(itemName)) {
             if (left.has(DataComponents.CUSTOM_NAME)) {
                 isRenaming = true;
                 resultStack.remove(DataComponents.CUSTOM_NAME);
             }
-        } else if (!itemName.equals(left.getHoverName().getString())) {
+        } else if (!AnvilNameFormatting.isSameName(itemName, left.getHoverName())) {
             isRenaming = true;
-            resultStack.set(DataComponents.CUSTOM_NAME, Component.literal(itemName));
+            resultStack.set(DataComponents.CUSTOM_NAME, AnvilNameFormatting.createName(itemName));
         }
 
         // Final cost

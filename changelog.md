@@ -1,3 +1,9 @@
+# Upcoming
+* Items renamed in an anvil can now use formatting codes: `&` followed by a code (e.g. `&c` for red, `&l` for bold). Hover the `?` in the anvil screen to see all the codes
+  * The max length of anvil names is doubled to make room for the codes
+  * Formatted names show up with their codes in the anvil, so they can be edited
+  * Renamed items are still always in italic by default, so it's clear they've been renamed; this can be disabled from the config
+
 # 1.1.7.0
 * Netherite Ingots now repair 75% durability instead of 50% in the anvil
 * EMI anvil repairs now show below the recipe how much durability each material repairs, the max repair limit and how many materials are needed for a full repair (or to reach the max repair limit), instead of in a tooltip on the arrow and the output
