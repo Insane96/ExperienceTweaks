@@ -1,4 +1,4 @@
-# Upcoming
+# 1.2.0.0
 * Items renamed in an anvil can now use formatting codes: `&` followed by a code (e.g. `&c` for red, `&l` for bold). Hover the `?` in the anvil screen to see all the codes
   * The max length of anvil names is doubled to make room for the codes
   * Formatted names show up with their codes in the anvil, so they can be edited
