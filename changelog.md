@@ -1,3 +1,6 @@
+# Upcoming
+* Data packs can now limit how much crafting grid repairs (e.g. Amethyst Repair) can restore an item's durability, like anvil repairs already could
+
 # 1.2.0.0
 * Items renamed in an anvil can now use formatting codes: `&` followed by a code (e.g. `&c` for red, `&l` for bold). Hover the `?` in the anvil screen to see all the codes
   * The max length of anvil names is doubled to make room for the codes

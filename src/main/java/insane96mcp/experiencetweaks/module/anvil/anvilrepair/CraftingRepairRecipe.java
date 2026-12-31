@@ -12,6 +12,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.ExtraCodecs;
+import net.minecraft.util.Mth;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.*;
@@ -20,19 +21,22 @@ import net.minecraft.world.level.Level;
 /**
  * Generic, datapack-driven crafting-grid repair recipe: repairs any item matching {@code itemToRepair}
  * using {@code repairMaterial} (both can be a single item or a tag, e.g. {@code #experiencetweaks:...}),
- * consuming up to {@code amountRequired} materials for a full repair from 0 durability. Used by the
+ * consuming up to {@code amountRequired} materials for a full repair from 0 durability. {@code maxRepair}
+ * (0-1, default 1) caps how much of the max durability the recipe can repair the item to. Used by the
  * Amethyst Repair data pack, but not tied to it — any datapack can add its own recipe json.
  */
 public class CraftingRepairRecipe extends CustomRecipe {
     private final ObjTag<Item> itemToRepair;
     private final ObjTag<Item> repairMaterial;
     private final float amountRequired;
+    private final float maxRepair;
 
-    public CraftingRepairRecipe(CraftingBookCategory category, ObjTag<Item> itemToRepair, ObjTag<Item> repairMaterial, float amountRequired) {
+    public CraftingRepairRecipe(CraftingBookCategory category, ObjTag<Item> itemToRepair, ObjTag<Item> repairMaterial, float amountRequired, float maxRepair) {
         super(category);
         this.itemToRepair = itemToRepair;
         this.repairMaterial = repairMaterial;
         this.amountRequired = amountRequired;
+        this.maxRepair = maxRepair;
     }
 
     public ObjTag<Item> getItemToRepair() {
@@ -47,6 +51,10 @@ public class CraftingRepairRecipe extends CustomRecipe {
         return this.amountRequired;
     }
 
+    public float getMaxRepair() {
+        return this.maxRepair;
+    }
+
     @Override
     public boolean matches(CraftingInput input, Level level) {
         ItemStack repairableItem = null;
@@ -58,7 +66,7 @@ public class CraftingRepairRecipe extends CustomRecipe {
 
             if (this.repairMaterial.matches(stack.getItem())) {
                 materialSlots++;
-            } else if (stack.isDamageableItem() && stack.isDamaged() && this.itemToRepair.matches(stack.getItem())) {
+            } else if (stack.isDamageableItem() && stack.getDamageValue() > this.getMaxRepairDamage(stack) && this.itemToRepair.matches(stack.getItem())) {
                 //Don't go further if there's more than 1 repairable item
                 if (repairableItem != null)
                     return false;
@@ -94,14 +102,14 @@ public class CraftingRepairRecipe extends CustomRecipe {
 
         double repairPerMaterial = this.getRepairPerMaterial(resultStack);
         int materialsUsed = this.getMaterialsUsed(resultStack, materialSlots);
-        int newDamage = (int) Math.max(0, resultStack.getDamageValue() - Math.round(materialsUsed * repairPerMaterial));
+        int newDamage = (int) Math.max(this.getMaxRepairDamage(resultStack), resultStack.getDamageValue() - Math.round(materialsUsed * repairPerMaterial));
         resultStack.setDamageValue(newDamage);
 
         return resultStack;
     }
 
     /**
-     * Gives back the materials that aren't needed to fully repair the item, since by default every slot is consumed.
+     * Gives back the materials that aren't needed to repair the item up to the max repair, since by default every slot is consumed.
      */
     @Override
     public NonNullList<ItemStack> getRemainingItems(CraftingInput input) {
@@ -139,8 +147,17 @@ public class CraftingRepairRecipe extends CustomRecipe {
         return stack.getMaxDamage() / (double) this.amountRequired;
     }
 
+    /**
+     * The lowest damage the recipe can repair the item to, based on {@link #maxRepair}. Rounded up like the anvil
+     * repairs' max repair (see AnvilHandler), so a max repair below 1 never fully repairs the item.
+     */
+    private int getMaxRepairDamage(ItemStack stack) {
+        return Mth.ceil(stack.getMaxDamage() * (1f - this.maxRepair));
+    }
+
     private int getMaterialsUsed(ItemStack stack, int materialSlots) {
-        return (int) Math.min(materialSlots, Math.ceil(stack.getDamageValue() / this.getRepairPerMaterial(stack)));
+        int damageToRepair = Math.max(0, stack.getDamageValue() - this.getMaxRepairDamage(stack));
+        return (int) Math.min(materialSlots, Math.ceil(damageToRepair / this.getRepairPerMaterial(stack)));
     }
 
     /**
@@ -168,13 +185,15 @@ public class CraftingRepairRecipe extends CustomRecipe {
                         CraftingBookCategory.CODEC.fieldOf("category").orElse(CraftingBookCategory.MISC).forGetter(CraftingRecipe::category),
                         OBJ_TAG_CODEC.fieldOf("item_to_repair").forGetter(CraftingRepairRecipe::getItemToRepair),
                         OBJ_TAG_CODEC.fieldOf("repair_material").forGetter(CraftingRepairRecipe::getRepairMaterial),
-                        ExtraCodecs.POSITIVE_FLOAT.fieldOf("amount").forGetter(CraftingRepairRecipe::getAmountRequired)
+                        ExtraCodecs.POSITIVE_FLOAT.fieldOf("amount").forGetter(CraftingRepairRecipe::getAmountRequired),
+                        Codec.floatRange(0f, 1f).optionalFieldOf("max_repair", 1f).forGetter(CraftingRepairRecipe::getMaxRepair)
                 ).apply(instance, CraftingRepairRecipe::new));
         private static final StreamCodec<RegistryFriendlyByteBuf, CraftingRepairRecipe> STREAM_CODEC = StreamCodec.composite(
                 CraftingBookCategory.STREAM_CODEC, CraftingRecipe::category,
                 OBJ_TAG_STREAM_CODEC, CraftingRepairRecipe::getItemToRepair,
                 OBJ_TAG_STREAM_CODEC, CraftingRepairRecipe::getRepairMaterial,
                 ByteBufCodecs.FLOAT, CraftingRepairRecipe::getAmountRequired,
+                ByteBufCodecs.FLOAT, CraftingRepairRecipe::getMaxRepair,
                 CraftingRepairRecipe::new
         );
 
